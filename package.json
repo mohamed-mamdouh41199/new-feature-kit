@@ -1,0 +1,46 @@
+{
+  "name": "new-feature-kit",
+  "version": "1.0.0",
+  "description": "Feature planning and TDD generation skill for Node.js projects. Investigates codebases (Express, NestJS, Fastify, hapi), asks structured questions, and produces detailed Technical Design Documents with API contracts, schema changes, test cases, and diagrams.",
+  "keywords": [
+    "opencode",
+    "claude-code",
+    "copilot",
+    "skill",
+    "feature-planning",
+    "tdd",
+    "nodejs",
+    "nestjs",
+    "express",
+    "fastify",
+    "typescript",
+    "technical-design-document"
+  ],
+  "author": "Mohamed Mamdouh",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mohamed-mamdouh41199/new-feature-kit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mohamed-mamdouh41199/new-feature-kit/issues"
+  },
+  "homepage": "https://github.com/mohamed-mamdouh41199/new-feature-kit#readme",
+  "files": [
+    "SKILL.md",
+    "README.md",
+    "INSTALLATION.md",
+    "LICENSE",
+    "references/",
+    "scripts/",
+    "templates/"
+  ],
+  "main": "SKILL.md",
+  "scripts": {
+    "test": "node scripts/validate-plan.mjs",
+    "generate:tdd": "node scripts/generate-tdd-report.mjs"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

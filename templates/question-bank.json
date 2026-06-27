@@ -1,0 +1,190 @@
+{
+  "business": {
+    "label": "Business Domain",
+    "description": "Understand the feature's purpose, stakeholders, and business rules.",
+    "questions": [
+      {
+        "id": "business_goal",
+        "type": "short",
+        "question": "What is the primary goal of this feature? Describe the happy path in 1-2 sentences."
+      },
+      {
+        "id": "business_roles",
+        "type": "yesno",
+        "question": "Does this feature serve multiple user roles (admin, end-user, guest)?",
+        "followUp": "Which roles? What are their permissions?"
+      },
+      {
+        "id": "business_realtime",
+        "type": "yesno",
+        "question": "Is there a time-sensitive or real-time requirement (WebSocket, background jobs, cron)?",
+        "followUp": "Describe the timing requirements."
+      },
+      {
+        "id": "business_consistency",
+        "type": "yesno",
+        "question": "Does this feature need strong consistency, or is eventual consistency acceptable?",
+        "followUp": "Describe the consistency requirements."
+      },
+      {
+        "id": "business_compliance",
+        "type": "yesno",
+        "question": "Are there compliance or audit requirements (GDPR, SOC2, HIPAA)?",
+        "followUp": "Which regulations apply?"
+      },
+      {
+        "id": "business_stakeholder",
+        "type": "short",
+        "question": "Who is the primary stakeholder for this feature?"
+      }
+    ]
+  },
+  "data": {
+    "label": "Data & Domain Models",
+    "description": "Understand data requirements, model changes, and storage needs.",
+    "questions": [
+      {
+        "id": "data_new_tables",
+        "type": "yesno",
+        "question": "Does this feature require a new database table or collection?",
+        "followUp": "Describe the new entities."
+      },
+      {
+        "id": "data_existing_models",
+        "type": "yesno",
+        "question": "Do existing models need modification?",
+        "followUp": "Which models and what changes?"
+      },
+      {
+        "id": "data_soft_delete",
+        "type": "yesno",
+        "question": "Does the feature need soft-delete, versioning, or history tracking?",
+        "followUp": "Describe the data lifecycle requirements."
+      },
+      {
+        "id": "data_files",
+        "type": "yesno",
+        "question": "Are there file uploads or binary data involved?",
+        "followUp": "What types and sizes? Where will they be stored?"
+      },
+      {
+        "id": "data_reporting",
+        "type": "yesno",
+        "question": "Does this feature need reporting or aggregation queries?",
+        "followUp": "Describe the reporting requirements."
+      }
+    ]
+  },
+  "api": {
+    "label": "API & Integration",
+    "description": "Understand API surface, integration points, and communication patterns.",
+    "questions": [
+      {
+        "id": "api_new_endpoints",
+        "type": "yesno",
+        "question": "Does this feature expose new REST or GraphQL endpoints?",
+        "followUp": "List the endpoints you are thinking about."
+      },
+      {
+        "id": "api_auth",
+        "type": "short",
+        "question": "Should the endpoints be public, authenticated, or both? Describe which ones."
+      },
+      {
+        "id": "api_external",
+        "type": "yesno",
+        "question": "Does this feature integrate with external services or third-party APIs?",
+        "followUp": "Which services? What are the integration patterns?"
+      },
+      {
+        "id": "api_pagination",
+        "type": "yesno",
+        "question": "Is pagination needed for list endpoints?",
+        "followUp": "Preferred pagination style: page/limit, cursor, or offset?"
+      },
+      {
+        "id": "api_realtime",
+        "type": "yesno",
+        "question": "Is real-time push notification required (SSE, WebSocket)?",
+        "followUp": "Describe the real-time requirements."
+      },
+      {
+        "id": "api_webhooks",
+        "type": "yesno",
+        "question": "Does this feature need webhook callbacks?",
+        "followUp": "Describe the webhook event types and delivery requirements."
+      }
+    ]
+  },
+  "security": {
+    "label": "Security & Authorization",
+    "description": "Understand access control, data sensitivity, and threat model.",
+    "questions": [
+      {
+        "id": "security_roles",
+        "type": "short",
+        "question": "What roles can access this feature? What actions can each role perform?"
+      },
+      {
+        "id": "security_tenant",
+        "type": "yesno",
+        "question": "Does this feature need tenant or data isolation (multi-tenant)?",
+        "followUp": "Describe the isolation model."
+      },
+      {
+        "id": "security_pii",
+        "type": "yesno",
+        "question": "Does this feature handle PII or sensitive data?",
+        "followUp": "What data classification? Any encryption requirements?"
+      },
+      {
+        "id": "security_rate_limit",
+        "type": "yesno",
+        "question": "Are there rate-limiting or throttling requirements?",
+        "followUp": "Describe the limits per endpoint or role."
+      },
+      {
+        "id": "security_audit",
+        "type": "yesno",
+        "question": "Is audit logging required for create/update/delete operations?",
+        "followUp": "Describe what events should be logged."
+      }
+    ]
+  },
+  "complexity": {
+    "label": "Complexity & Risk",
+    "description": "Assess complexity, affected areas, and migration risks.",
+    "questions": [
+      {
+        "id": "complexity_affected",
+        "type": "yesno",
+        "question": "Does this feature affect existing business logic or user flows?",
+        "followUp": "Which flows will change?"
+      },
+      {
+        "id": "complexity_performance",
+        "type": "yesno",
+        "question": "Are there performance SLAs (latency, throughput, concurrent users)?",
+        "followUp": "Describe the performance targets."
+      },
+      {
+        "id": "complexity_migration",
+        "type": "yesno",
+        "question": "Does this feature require a database migration with zero-downtime?",
+        "followUp": "What is the data volume and migration window?"
+      },
+      {
+        "id": "complexity_deprecation",
+        "type": "yesno",
+        "question": "Is there an existing feature that should be deprecated or replaced by this?",
+        "followUp": "Describe the deprecation strategy."
+      },
+      {
+        "id": "complexity_future",
+        "type": "yesno",
+        "question": "Do you expect this feature to evolve significantly in future sprints?",
+        "followUp": "What future iterations are anticipated?"
+      }
+    ]
+  }
+}
