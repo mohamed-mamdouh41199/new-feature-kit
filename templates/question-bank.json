@@ -1,159 +1,13 @@
 {
-  "business": {
-    "label": "Business Domain",
-    "description": "Understand the feature's purpose, stakeholders, and business rules.",
-    "questions": [
-      {
-        "id": "business_goal",
-        "type": "short",
-        "question": "What is the primary goal of this feature? Describe the happy path in 1-2 sentences."
-      },
-      {
-        "id": "business_roles",
-        "type": "yesno",
-        "question": "Does this feature serve multiple user roles (admin, end-user, guest)?",
-        "followUp": "Which roles? What are their permissions?"
-      },
-      {
-        "id": "business_realtime",
-        "type": "yesno",
-        "question": "Is there a time-sensitive or real-time requirement (WebSocket, background jobs, cron)?",
-        "followUp": "Describe the timing requirements."
-      },
-      {
-        "id": "business_consistency",
-        "type": "yesno",
-        "question": "Does this feature need strong consistency, or is eventual consistency acceptable?",
-        "followUp": "Describe the consistency requirements."
-      },
-      {
-        "id": "business_compliance",
-        "type": "yesno",
-        "question": "Are there compliance or audit requirements (GDPR, SOC2, HIPAA)?",
-        "followUp": "Which regulations apply?"
-      },
-      {
-        "id": "business_stakeholder",
-        "type": "short",
-        "question": "Who is the primary stakeholder for this feature?"
-      }
-    ]
-  },
-  "data": {
-    "label": "Data & Domain Models",
-    "description": "Understand data requirements, model changes, and storage needs.",
-    "questions": [
-      {
-        "id": "data_new_tables",
-        "type": "yesno",
-        "question": "Does this feature require a new database table or collection?",
-        "followUp": "Describe the new entities."
-      },
-      {
-        "id": "data_existing_models",
-        "type": "yesno",
-        "question": "Do existing models need modification?",
-        "followUp": "Which models and what changes?"
-      },
-      {
-        "id": "data_soft_delete",
-        "type": "yesno",
-        "question": "Does the feature need soft-delete, versioning, or history tracking?",
-        "followUp": "Describe the data lifecycle requirements."
-      },
-      {
-        "id": "data_files",
-        "type": "yesno",
-        "question": "Are there file uploads or binary data involved?",
-        "followUp": "What types and sizes? Where will they be stored?"
-      },
-      {
-        "id": "data_reporting",
-        "type": "yesno",
-        "question": "Does this feature need reporting or aggregation queries?",
-        "followUp": "Describe the reporting requirements."
-      }
-    ]
-  },
-  "api": {
-    "label": "API & Integration",
-    "description": "Understand API surface, integration points, and communication patterns.",
-    "questions": [
-      {
-        "id": "api_new_endpoints",
-        "type": "yesno",
-        "question": "Does this feature expose new REST or GraphQL endpoints?",
-        "followUp": "List the endpoints you are thinking about."
-      },
-      {
-        "id": "api_auth",
-        "type": "short",
-        "question": "Should the endpoints be public, authenticated, or both? Describe which ones."
-      },
-      {
-        "id": "api_external",
-        "type": "yesno",
-        "question": "Does this feature integrate with external services or third-party APIs?",
-        "followUp": "Which services? What are the integration patterns?"
-      },
-      {
-        "id": "api_pagination",
-        "type": "yesno",
-        "question": "Is pagination needed for list endpoints?",
-        "followUp": "Preferred pagination style: page/limit, cursor, or offset?"
-      },
-      {
-        "id": "api_realtime",
-        "type": "yesno",
-        "question": "Is real-time push notification required (SSE, WebSocket)?",
-        "followUp": "Describe the real-time requirements."
-      },
-      {
-        "id": "api_webhooks",
-        "type": "yesno",
-        "question": "Does this feature need webhook callbacks?",
-        "followUp": "Describe the webhook event types and delivery requirements."
-      }
-    ]
-  },
-  "security": {
-    "label": "Security & Authorization",
-    "description": "Understand access control, data sensitivity, and threat model.",
-    "questions": [
-      {
-        "id": "security_roles",
-        "type": "short",
-        "question": "What roles can access this feature? What actions can each role perform?"
-      },
-      {
-        "id": "security_tenant",
-        "type": "yesno",
-        "question": "Does this feature need tenant or data isolation (multi-tenant)?",
-        "followUp": "Describe the isolation model."
-      },
-      {
-        "id": "security_pii",
-        "type": "yesno",
-        "question": "Does this feature handle PII or sensitive data?",
-        "followUp": "What data classification? Any encryption requirements?"
-      },
-      {
-        "id": "security_rate_limit",
-        "type": "yesno",
-        "question": "Are there rate-limiting or throttling requirements?",
-        "followUp": "Describe the limits per endpoint or role."
-      },
-      {
-        "id": "security_audit",
-        "type": "yesno",
-        "question": "Is audit logging required for create/update/delete operations?",
-        "followUp": "Describe what events should be logged."
-      }
-    ]
+  "order": ["complexity", "business", "data", "api", "security"],
+  "extendedUnlock": {
+    "triggerCategory": "complexity",
+    "threshold": 2,
+    "description": "If 2 or more answers in the complexity category signal elevated risk (yesno: 'yes' counts; choice: options with signalsElevatedRisk:true count), unlock the extended question set for business, data, api, and security categories."
   },
   "complexity": {
     "label": "Complexity & Risk",
-    "description": "Assess complexity, affected areas, and migration risks.",
+    "description": "Asked FIRST. Determines whether the extended question set unlocks for all other categories.",
     "questions": [
       {
         "id": "complexity_affected",
@@ -163,9 +17,14 @@
       },
       {
         "id": "complexity_performance",
-        "type": "yesno",
-        "question": "Are there performance SLAs (latency, throughput, concurrent users)?",
-        "followUp": "Describe the performance targets."
+        "type": "choice",
+        "question": "Are there performance SLAs for this feature?",
+        "options": [
+          { "label": "Strict SLA (under 200ms)", "signalsElevatedRisk": true },
+          { "label": "Moderate SLA", "signalsElevatedRisk": false },
+          { "label": "No strict SLA", "signalsElevatedRisk": false },
+          { "label": "Not sure", "signalsElevatedRisk": false }
+        ]
       },
       {
         "id": "complexity_migration",
@@ -184,6 +43,260 @@
         "type": "yesno",
         "question": "Do you expect this feature to evolve significantly in future sprints?",
         "followUp": "What future iterations are anticipated?"
+      }
+    ]
+  },
+  "business": {
+    "label": "Business Domain",
+    "description": "Understand the feature's purpose, stakeholders, and business rules.",
+    "core": [
+      {
+        "id": "business_goal",
+        "type": "short",
+        "question": "What is the primary goal of this feature? Describe the happy path in 1-2 sentences."
+      },
+      {
+        "id": "business_roles",
+        "type": "choice",
+        "question": "Does this feature serve multiple user roles?",
+        "options": ["Single role only", "2-3 roles", "4+ roles (complex RBAC)"]
+      },
+      {
+        "id": "business_realtime",
+        "type": "choice",
+        "question": "Is there a time-sensitive or real-time requirement?",
+        "options": ["Real-time (WebSocket/SSE)", "Background job/cron", "Standard request-response only", "Not sure"]
+      },
+      {
+        "id": "business_consistency",
+        "type": "choice",
+        "question": "What consistency model does this feature need?",
+        "options": ["Strong consistency required", "Eventual consistency acceptable", "Not sure"]
+      },
+      {
+        "id": "business_compliance",
+        "type": "choice",
+        "question": "Are there compliance or audit requirements?",
+        "options": ["GDPR", "SOC2", "HIPAA", "None of these", "Not sure"]
+      },
+      {
+        "id": "business_stakeholder",
+        "type": "short",
+        "question": "Who is the primary stakeholder for this feature?"
+      }
+    ],
+    "extended": [
+      {
+        "id": "business_success_metrics",
+        "type": "short",
+        "question": "How will success be measured for this feature (e.g., KPI, adoption rate, conversion)?"
+      },
+      {
+        "id": "business_failure_impact",
+        "type": "choice",
+        "question": "If this feature fails after launch, what is the impact?",
+        "options": ["Cosmetic only", "Degrades UX", "Blocks a core business flow", "Revenue-impacting"]
+      },
+      {
+        "id": "business_rollout",
+        "type": "choice",
+        "question": "How should this feature roll out?",
+        "options": ["Full launch to all users", "Gradual rollout / feature flag", "Beta to select users first", "Not sure"]
+      }
+    ]
+  },
+  "data": {
+    "label": "Data & Domain Models",
+    "description": "Understand data requirements, model changes, and storage needs.",
+    "core": [
+      {
+        "id": "data_new_tables",
+        "type": "yesno",
+        "question": "Does this feature require a new database table or collection?",
+        "followUp": "Describe the new entities."
+      },
+      {
+        "id": "data_existing_models",
+        "type": "yesno",
+        "question": "Do existing models need modification?",
+        "followUp": "Which models and what changes?"
+      },
+      {
+        "id": "data_soft_delete",
+        "type": "choice",
+        "question": "Does the feature need soft-delete, versioning, or history tracking?",
+        "options": ["Soft-delete", "Versioning/history tracking", "Neither needed", "Not sure"]
+      },
+      {
+        "id": "data_files",
+        "type": "yesno",
+        "question": "Are there file uploads or binary data involved?",
+        "followUp": "What types and sizes? Where will they be stored?"
+      },
+      {
+        "id": "data_reporting",
+        "type": "yesno",
+        "question": "Does this feature need reporting or aggregation queries?",
+        "followUp": "Describe the reporting requirements."
+      }
+    ],
+    "extended": [
+      {
+        "id": "data_volume",
+        "type": "choice",
+        "question": "What is the expected data volume for this feature?",
+        "options": ["Low (under 10k records)", "Medium (10k-1M records)", "High (1M+ records)", "Not sure"]
+      },
+      {
+        "id": "data_retention",
+        "type": "short",
+        "question": "Are there data retention or deletion requirements (e.g., delete after N days)?"
+      },
+      {
+        "id": "data_encryption",
+        "type": "yesno",
+        "question": "Does any of this data require field-level encryption at rest?",
+        "followUp": "Which fields specifically?"
+      }
+    ]
+  },
+  "api": {
+    "label": "API & Integration",
+    "description": "Understand API surface, integration points, and communication patterns.",
+    "core": [
+      {
+        "id": "api_new_endpoints",
+        "type": "yesno",
+        "question": "Does this feature expose new REST or GraphQL endpoints?",
+        "followUp": "List the endpoints you are thinking about."
+      },
+      {
+        "id": "api_auth",
+        "type": "choice",
+        "question": "Should the endpoints be public or authenticated?",
+        "options": ["Public", "Authenticated only", "Mixed (some public, some authenticated)"]
+      },
+      {
+        "id": "api_external",
+        "type": "yesno",
+        "question": "Does this feature integrate with external services or third-party APIs?",
+        "followUp": "Which services? What are the integration patterns?"
+      },
+      {
+        "id": "api_pagination",
+        "type": "choice",
+        "question": "Is pagination needed for list endpoints?",
+        "options": ["Page/limit", "Cursor-based", "Offset", "Not needed"]
+      },
+      {
+        "id": "api_realtime",
+        "type": "choice",
+        "question": "Is real-time push notification required?",
+        "options": ["WebSocket", "Server-Sent Events (SSE)", "Polling", "Not needed"]
+      },
+      {
+        "id": "api_webhooks",
+        "type": "yesno",
+        "question": "Does this feature need webhook callbacks?",
+        "followUp": "Describe the webhook event types and delivery requirements."
+      }
+    ],
+    "extended": [
+      {
+        "id": "api_versioning",
+        "type": "choice",
+        "question": "How should this API be versioned?",
+        "options": ["New version (e.g., v2)", "Extend the existing version (e.g., v1)", "Not versioned", "Not sure"]
+      },
+      {
+        "id": "api_idempotency",
+        "type": "yesno",
+        "question": "Should mutating endpoints support an idempotency key?",
+        "followUp": "Describe the idempotency requirements."
+      },
+      {
+        "id": "api_backward_compat",
+        "type": "yesno",
+        "question": "Does this need to remain backward-compatible with existing API consumers?",
+        "followUp": "Which consumers, and what's the compatibility window?"
+      }
+    ]
+  },
+  "security": {
+    "label": "Security & Authorization",
+    "description": "Understand access control, data sensitivity, and threat model.",
+    "core": [
+      {
+        "id": "security_roles",
+        "type": "short",
+        "question": "What roles can access this feature? What actions can each role perform?"
+      },
+      {
+        "id": "security_tenant",
+        "type": "yesno",
+        "question": "Does this feature need tenant or data isolation (multi-tenant)?",
+        "followUp": "Describe the isolation model."
+      },
+      {
+        "id": "security_pii",
+        "type": "choice",
+        "question": "Does this feature handle PII or sensitive data?",
+        "options": ["Yes - PII/sensitive data", "Yes - financial data", "No sensitive data", "Not sure"]
+      },
+      {
+        "id": "security_rate_limit",
+        "type": "yesno",
+        "question": "Are there rate-limiting or throttling requirements?",
+        "followUp": "Describe the limits per endpoint or role."
+      },
+      {
+        "id": "security_audit",
+        "type": "yesno",
+        "question": "Is audit logging required for create/update/delete operations?",
+        "followUp": "Describe what events should be logged."
+      }
+    ],
+    "extended": [
+      {
+        "id": "security_encryption_transit",
+        "type": "yesno",
+        "question": "Is there a requirement beyond standard TLS for data in transit (e.g., mTLS, payload-level encryption)?"
+      },
+      {
+        "id": "security_third_party_access",
+        "type": "yesno",
+        "question": "Will any third party or external partner have access to this data?",
+        "followUp": "Describe the access model and data shared."
+      },
+      {
+        "id": "security_incident_response",
+        "type": "short",
+        "question": "Are there specific incident response requirements for this feature (e.g., breach notification SLA)?"
+      }
+    ]
+  },
+  "technical": {
+    "label": "Technical Validation (Phase 4.5)",
+    "description": "Not static — populated dynamically by the agent during Phase 4.5 based on Dev Team findings. Schema shown below defines the expected shape.",
+    "schema": {
+      "id": "string",
+      "question": "string",
+      "type": "choice",
+      "options": ["array of strings"],
+      "recommended": "string - one of the options",
+      "reasoning": "string - why this option is recommended, grounded in Phase 1 findings and references",
+      "freeChoiceNotice": "The user is always free to choose any option, not just the recommended one."
+    }
+  },
+  "closing": {
+    "label": "Closing (asked last)",
+    "description": "Final wrap-up question after all categories.",
+    "questions": [
+      {
+        "id": "closing_unit_tests",
+        "type": "yesno",
+        "question": "Does the implementation journey include unit tests? (If yes, they will be prepared in the TDD. If no, we will cover only integration and E2E tests per story.)",
+        "mapTo": "hasUnitTests"
       }
     ]
   }

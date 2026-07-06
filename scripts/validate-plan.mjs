@@ -12,6 +12,7 @@ import { readFileSync, existsSync } from 'fs';
 import { resolve } from 'path';
 
 const REQUIRED_SECTIONS = [
+  'User Stories',
   'Executive Summary',
   'Affected Areas',
   'Schema Changes',
@@ -22,8 +23,11 @@ const REQUIRED_SECTIONS = [
   'Test Cases',
   'Performance Considerations',
   'Migration Plan',
-  'Diagrams',
 ];
+
+// Diagrams are conditionally required — only for Moderate/Complex features,
+// per SKILL.md Phase 5 (diagrams are not manufactured for Simple features).
+const CONDITIONAL_SECTIONS = ['Diagrams'];
 
 function parseArgs() {
   const args = process.argv.slice(2);
@@ -40,20 +44,42 @@ function escapeRegex(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function extractComplexityRating(content) {
+  const match = content.match(/\*\*Complexity Rating:\*\*\s*(\w+)/i);
+  return match ? match[1].toLowerCase() : null;
+}
+
 function validateTDD(content) {
   const issues = [];
   const warnings = [];
   const found = new Set();
   const missing = [];
 
+  const complexityRating = extractComplexityRating(content);
+  const diagramsExpected = complexityRating === 'moderate' || complexityRating === 'complex';
+
+  const sectionsToCheck = [
+    ...REQUIRED_SECTIONS,
+    ...(diagramsExpected ? CONDITIONAL_SECTIONS : []),
+  ];
+
   // Check required sections (supports numbered headers like "## 1. Executive Summary")
-  for (const section of REQUIRED_SECTIONS) {
+  for (const section of sectionsToCheck) {
     const regex = new RegExp(`^##\\s+(\\d+\\.\\s*)?${escapeRegex(section)}\\s*[:—]?\\s*$`, 'm');
 
     if (regex.test(content)) {
       found.add(section);
     } else {
       missing.push(section);
+    }
+  }
+
+  // If diagrams are NOT expected (Simple feature), a present Diagrams section
+  // is not an issue, but flag it if it's manufactured without cause.
+  if (!diagramsExpected) {
+    const diagramsRegex = new RegExp(`^##\\s+(\\d+\\.\\s*)?Diagrams\\s*[:—]?\\s*$`, 'm');
+    if (diagramsRegex.test(content)) {
+      warnings.push('Diagrams section present on a Simple-rated feature — confirm this was not manufactured unnecessarily');
     }
   }
 
@@ -77,10 +103,10 @@ function validateTDD(content) {
     }
   }
 
-  // Check for mermaid diagrams
+  // Check for mermaid diagrams — only expected for Moderate/Complex features
   const diagramCount = (content.match(/```mermaid/g) || []).length;
-  if (diagramCount === 0) {
-    warnings.push('No mermaid diagrams found (recommended for complex features)');
+  if (diagramsExpected && diagramCount === 0) {
+    warnings.push('No mermaid diagrams found (expected for Moderate/Complex features)');
   }
 
   // Check for code blocks
@@ -89,7 +115,15 @@ function validateTDD(content) {
     warnings.push('Few code blocks found (expected API contracts, error handling, service code)');
   }
 
-  return { issues, warnings, foundSections: Array.from(found), missingSections: missing };
+  return {
+    issues,
+    warnings,
+    foundSections: Array.from(found),
+    missingSections: missing,
+    totalExpected: sectionsToCheck.length,
+    complexityRating,
+    diagramsExpected,
+  };
 }
 
 function main() {
@@ -106,13 +140,16 @@ function main() {
   }
 
   const content = readFileSync(opts.tdd, 'utf-8');
-  const { issues, warnings, foundSections, missingSections } = validateTDD(content);
+  const { issues, warnings, foundSections, missingSections, totalExpected, complexityRating } = validateTDD(content);
 
   const status = issues.length === 0 ? 'PASS' : 'FAIL';
 
   console.log(`TDD Validation: ${status}`);
   console.log(`File: ${opts.tdd}`);
-  console.log(`Found ${foundSections.length}/${REQUIRED_SECTIONS.length} required sections`);
+  if (complexityRating) {
+    console.log(`Complexity Rating: ${complexityRating}`);
+  }
+  console.log(`Found ${foundSections.length}/${totalExpected} required sections`);
 
   if (foundSections.length > 0) {
     console.log('\nPresent sections:');
